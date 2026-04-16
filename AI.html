@@ -5,96 +5,206 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coin Flipping App</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      background: #f4f6f8;
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 20px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      min-height: 100vh;
-      padding: 40px 20px;
-      margin: 0;
+      color: white;
+      background:
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.25), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.25), transparent 30%),
+        linear-gradient(135deg, #0f172a, #111827, #1e293b);
     }
 
     .container {
-      background: white;
       width: 100%;
-      max-width: 700px;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
     h1 {
       text-align: center;
       margin-top: 0;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      font-size: 2.3rem;
+      letter-spacing: 0.5px;
     }
 
-    p.description {
+    .description {
       text-align: center;
-      color: #555;
-      margin-bottom: 25px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 28px;
+      font-size: 1.05rem;
     }
 
-    .choice-buttons,
-    .play-again {
+    .coin-area {
       display: flex;
-      gap: 12px;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .coin {
+      width: 140px;
+      height: 140px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.9s ease-in-out;
+      margin-bottom: 18px;
+    }
+
+    .coin.flipping {
+      animation: spin 0.9s ease-in-out;
+    }
+
+    @keyframes spin {
+      0%   { transform: rotateY(0deg); }
+      100% { transform: rotateY(1440deg); }
+    }
+
+    .side {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: bold;
+      backface-visibility: hidden;
+      border: 6px solid rgba(255, 255, 255, 0.35);
+      box-shadow:
+        inset 0 0 20px rgba(255,255,255,0.18),
+        0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .heads {
+      background: linear-gradient(145deg, #facc15, #f59e0b);
+      color: #1f2937;
+    }
+
+    .tails {
+      background: linear-gradient(145deg, #d1d5db, #9ca3af);
+      color: #111827;
+      transform: rotateY(180deg);
+    }
+
+    .choice-buttons {
+      display: flex;
+      gap: 14px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     button {
-      padding: 12px 20px;
+      padding: 12px 22px;
       font-size: 16px;
+      font-weight: bold;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
-      background: #2563eb;
       color: white;
-      transition: 0.2s;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
     button:hover {
-      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.36);
+    }
+
+    button:active {
+      transform: translateY(0);
     }
 
     button:disabled {
-      background: #9ca3af;
+      opacity: 0.5;
       cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .selected-guess {
+      outline: 2px solid rgba(255,255,255,0.7);
+      outline-offset: 2px;
     }
 
     .result-box,
     .stats-box,
     .history-box {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 18px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 20px;
       margin-top: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     .result-box h2,
     .stats-box h2,
     .history-box h2 {
       margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1.2rem;
     }
 
     .highlight {
       font-weight: bold;
-      color: #111827;
+      color: #ffffff;
     }
 
     .correct {
-      color: green;
+      color: #4ade80;
       font-weight: bold;
     }
 
     .wrong {
-      color: red;
+      color: #f87171;
       font-weight: bold;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.8rem;
+      margin-top: 8px;
+      color: white;
     }
 
     ul {
@@ -103,54 +213,53 @@
     }
 
     li {
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.5;
     }
 
-    .hidden {
-      display: none;
+    #flipResult,
+    #userGuessText {
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 22px;
+      }
 
-    .stat-card {
-      background: white;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-    }
+      h1 {
+        font-size: 1.8rem;
+      }
 
-    .stat-card strong {
-      display: block;
-      font-size: 22px;
-      margin-top: 6px;
+      .coin {
+        width: 110px;
+        height: 110px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Coin Flipping App</h1>
-    <p class="description">Choose heads or tails, flip the coin, and track your results.</p>
+    <p class="description">Choose heads or tails and watch the coin flip instantly.</p>
+
+    <div class="coin-area">
+      <div class="coin" id="coin">
+        <div class="side heads">Heads</div>
+        <div class="side tails">Tails</div>
+      </div>
+    </div>
 
     <div class="choice-buttons">
-      <button onclick="setGuess('Heads')">Guess Heads</button>
-      <button onclick="setGuess('Tails')">Guess Tails</button>
+      <button id="headsBtn" onclick="flipCoin('Heads')">Guess Heads</button>
+      <button id="tailsBtn" onclick="flipCoin('Tails')">Guess Tails</button>
     </div>
 
     <div class="result-box">
       <h2>Current Round</h2>
-      <p>Your guess: <span id="userGuess" class="highlight">None</span></p>
-      <button id="flipBtn" onclick="flipCoin()" disabled>Flip Coin</button>
-      <p id="flipResult">Make a guess to begin.</p>
-    </div>
-
-    <div class="play-again hidden" id="playAgainSection">
-      <button onclick="playAgain()">Play Again</button>
+      <p id="userGuessText">Your guess: <span id="userGuess" class="highlight">None</span></p>
+      <p id="flipResult">Pick heads or tails to begin.</p>
     </div>
 
     <div class="stats-box">
@@ -161,11 +270,11 @@
           <strong id="totalFlips">0</strong>
         </div>
         <div class="stat-card">
-          Correct Guesses
+          Correct
           <strong id="correctGuesses">0</strong>
         </div>
         <div class="stat-card">
-          Wrong Guesses
+          Wrong
           <strong id="wrongGuesses">0</strong>
         </div>
         <div class="stat-card">
@@ -188,66 +297,80 @@
   </div>
 
   <script>
-    let userGuess = "";
     let totalFlips = 0;
     let correctGuesses = 0;
     let wrongGuesses = 0;
     let headsCount = 0;
     let tailsCount = 0;
     let history = [];
+    let isFlipping = false;
 
-    function setGuess(guess) {
-      userGuess = guess;
-      document.getElementById("userGuess").textContent = guess;
-      document.getElementById("flipBtn").disabled = false;
-      document.getElementById("flipResult").textContent = "Ready to flip!";
-      document.getElementById("playAgainSection").classList.add("hidden");
-    }
+    function flipCoin(userGuess) {
+      if (isFlipping) return;
+      isFlipping = true;
 
-    function flipCoin() {
-      if (!userGuess) return;
+      const coin = document.getElementById("coin");
+      const headsBtn = document.getElementById("headsBtn");
+      const tailsBtn = document.getElementById("tailsBtn");
+      const resultText = document.getElementById("flipResult");
+
+      document.getElementById("userGuess").textContent = userGuess;
+
+      headsBtn.classList.remove("selected-guess");
+      tailsBtn.classList.remove("selected-guess");
+
+      if (userGuess === "Heads") {
+        headsBtn.classList.add("selected-guess");
+      } else {
+        tailsBtn.classList.add("selected-guess");
+      }
+
+      headsBtn.disabled = true;
+      tailsBtn.disabled = true;
+      resultText.textContent = "Flipping...";
 
       const result = Math.random() < 0.5 ? "Heads" : "Tails";
       const isCorrect = userGuess === result;
 
-      totalFlips++;
+      coin.classList.remove("flipping");
+      void coin.offsetWidth;
+      coin.classList.add("flipping");
 
-      if (result === "Heads") {
-        headsCount++;
-      } else {
-        tailsCount++;
-      }
+      setTimeout(() => {
+        coin.style.transform = result === "Heads" ? "rotateY(0deg)" : "rotateY(180deg)";
 
-      if (isCorrect) {
-        correctGuesses++;
-      } else {
-        wrongGuesses++;
-      }
+        totalFlips++;
 
-      history.push({
-        attempt: totalFlips,
-        guess: userGuess,
-        result: result,
-        correct: isCorrect
-      });
+        if (result === "Heads") {
+          headsCount++;
+        } else {
+          tailsCount++;
+        }
 
-      document.getElementById("flipResult").innerHTML =
-        `The coin landed on <span class="highlight">${result}</span>. ` +
-        `You were <span class="${isCorrect ? "correct" : "wrong"}">${isCorrect ? "correct" : "wrong"}</span>.`;
+        if (isCorrect) {
+          correctGuesses++;
+        } else {
+          wrongGuesses++;
+        }
 
-      updateStats();
-      updateHistory();
+        history.push({
+          attempt: totalFlips,
+          guess: userGuess,
+          result: result,
+          correct: isCorrect
+        });
 
-      document.getElementById("flipBtn").disabled = true;
-      document.getElementById("playAgainSection").classList.remove("hidden");
-    }
+        resultText.innerHTML =
+          `The coin landed on <span class="highlight">${result}</span>. ` +
+          `You were <span class="${isCorrect ? "correct" : "wrong"}">${isCorrect ? "correct" : "wrong"}</span>.`;
 
-    function playAgain() {
-      userGuess = "";
-      document.getElementById("userGuess").textContent = "None";
-      document.getElementById("flipResult").textContent = "Make a guess to begin.";
-      document.getElementById("flipBtn").disabled = true;
-      document.getElementById("playAgainSection").classList.add("hidden");
+        updateStats();
+        updateHistory();
+
+        headsBtn.disabled = false;
+        tailsBtn.disabled = false;
+        isFlipping = false;
+      }, 900);
     }
 
     function updateStats() {
